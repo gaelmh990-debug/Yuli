@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  </head>
+  <body>
+    <h2>Simulador 3D de Temperatura en Concreto Durante Fraguado</h2>
+    <label>T0: <input type="range" id="T0" min="0" max="50" value="20" step="1"></label>
+    <span id="T0_val">20</span><br>
+
+    <label>a: <input type="range" id="a" min="10" max="100" value="50" step="1"></label>
+    <span id="a_val">50</span><br>
+
+    <label>b: <input type="range" id="b" min="0.05" max="0.5" value="0.2" step="0.01"></label>
+    <span id="b_val">0.2</span><br>
+
+    <label>c: <input type="range" id="c" min="0.05" max="0.5" value="0.2" step="0.01"></label>
+    <span id="c_val">0.2</span><br>
+
+    <label>d: <input type="range" id="d" min="0.05" max="0.5" value="0.2" step="0.01"></label>
+    <span id="d_val">0.2</span><br>
+
+    <div id="grafica" style="width:100%;height:90vh;"></div>
+
+    <script>
+      function generarGrafica() {
+        const x = [...Array(20).keys()].map(i => i - 10);
+        const y = [...Array(20).keys()].map(i => i - 10);
+
+        const T0 = parseFloat(document.getElementById("T0").value);
+        const a = parseFloat(document.getElementById("a").value);
+        const b = parseFloat(document.getElementById("b").value);
+        const c = parseFloat(document.getElementById("c").value);
+        const d = parseFloat(document.getElementById("d").value);
+
+        document.getElementById("T0_val").innerText = T0;
+        document.getElementById("a_val").innerText = a;
+        document.getElementById("b_val").innerText = b;
+        document.getElementById("c_val").innerText = c;
+        document.getElementById("d_val").innerText = d;
+
+        const values = [];
+        for (let i of x) {
+          const fila = [];
+          for (let j of y) {
+            const temp = T0 + a * Math.exp(-(b * i + c * j + d * 0));
+            fila.push(temp);
+          }
+          values.push(fila);
+        }
+
+        const data = [{
+          x: x,
+          y: y,
+          z: values,
+          type: 'surface',
+          colorscale: 'Hot'
+        }];
+
+        Plotly.newPlot('grafica', data, {
+          title: 'Simulación 3D de Temperatura',
+        });
+      }
+
+      document.querySelectorAll("input").forEach(el => {
+        el.addEventListener("input", generarGrafica);
+      });
+
+      generarGrafica();
+    </script>
+  </body>
+</html>
